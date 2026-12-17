@@ -33,6 +33,8 @@ done
 # defaults, then the settings file
 DIAMOND_RESULTS=() EXTRA_ANNOTATIONS=() GENOME_FASTA= CDS_FASTA= TRANSCRIPT_FASTA= INTERPROSCAN_RESULTS= GO_TSV=
 GENOME_NAME= GENOME_DETAILS= COMMON_NAME= OUT_DIR=./organisms WORK_DIR=./work
+SITE_SQL=https://raw.githubusercontent.com/MOOPGDB/moop/main/scripts/sql
+FTS_SQL_URL=$SITE_SQL/build_fts_index.sql SITE_COLUMNS_URL=$SITE_SQL/site_columns.tsv
 # shellcheck disable=SC1090
 source "$CONF"
 
