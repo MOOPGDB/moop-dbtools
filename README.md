@@ -20,8 +20,29 @@ conda activate moop-dbtools
 ```
 
 Needed: perl with DBI, DBD::SQLite and URI::Escape; `sqlite3` with FTS5; `curl`. For BLAST on the site:
-`makeblastdb`. Optional: `samtools` (FASTA indexes). `diamond` and `interproscan` only if you run the
-searches yourself.
+`makeblastdb`. Optional: `samtools` (FASTA indexes). `diamond` only if you run the searches yourself.
+
+### Install InterProScan 5 (only to run it yourself)
+
+Use InterProScan **5** from EBI, the version moop-dbtools is tested with (5.78-109.0, December 2026).
+Not conda: bioconda's package is older (5.59) and does not include the data. The release is a 7 GB
+download with everything included; it needs Linux, Java 11 or newer, Perl and Python 3.
+
+```bash
+V=5.78-109.0
+U=http://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/$V
+curl -fLO $U/interproscan-$V-64-bit.tar.gz
+curl -fLO $U/interproscan-$V-64-bit.tar.gz.md5
+md5sum -c interproscan-$V-64-bit.tar.gz.md5
+tar -xzf interproscan-$V-64-bit.tar.gz
+cd interproscan-$V
+python3 setup.py -f interproscan.properties   # indexes the models, once
+export PATH=$PWD:$PATH
+```
+
+Check it with `interproscan.sh -i test_proteins.fasta -f tsv` in that folder
+([InterProScan 5 docs](https://interproscan-docs.readthedocs.io/en/v5/)). InterProScan 6 (Nextflow, containers) is
+not supported yet: in our test it gave no PANTHER GO terms. The parser does read its TSV.
 
 ## Build an organism
 
@@ -55,7 +76,7 @@ stops before changing the database.
 
 ### Running the searches
 
-If you do not have results yet (needs `diamond` / `interproscan`):
+If you do not have results yet (needs `diamond`, and InterProScan 5 installed as above):
 
 ```bash
 bash analysis/download_reference.sh sprot            # UniProtKB/Swiss-Prot -> references/sprot.dmnd

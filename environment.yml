@@ -1,8 +1,8 @@
 # Conda environment for moop-dbtools
 #   conda env create -f environment.yml      (or mamba)
 #   conda activate moop-dbtools
-# diamond and interproscan are only needed to run the searches yourself (analysis/); remove them if
-# you already have the results.
+# diamond is only needed to run the searches yourself (analysis/). InterProScan is NOT installed here:
+# bioconda's package is old (5.59) and has no data; install InterProScan 5 from EBI (README).
 name: moop-dbtools
 channels:
   - conda-forge
@@ -20,4 +20,3 @@ dependencies:
   - samtools          # FASTA indexes
   # running the searches (optional)
   - diamond
-  - interproscan
