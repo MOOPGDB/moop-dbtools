@@ -105,50 +105,13 @@ PROTEIN_001	Q9BWM5	Zinc finger protein 416	3.94e-110
 PROTEIN_002	Q16342	Programmed cell death protein 2	2.04e-210
 ```
 
-## Parsing Script Examples
+## How files get loaded
 
-### DIAMOND to MOOP Format
-
-Use `parse_DIAMOND_to_MOOP_TSV.pl` to convert DIAMOND output:
-
-```bash
-perl parsers/parse_DIAMOND_to_MOOP_TSV.pl tophit.tsv "UniProtKB/Swiss-Prot" "2024.01" "https://www.uniprot.org" "https://www.uniprot.org/uniprotkb/"
-```
-
-This creates: `UniProtKB_Swiss-Prot.homologs.moop.tsv`
-
-### InterProScan to MOOP Format
-
-Use `parse_InterProScan_to_MOOP_TSV.pl` to convert InterProScan output:
-
-```bash
-perl parsers/parse_InterProScan_to_MOOP_TSV.pl interproscan_output.tsv --version "5.52.0" --outdir output/
-```
-
-This creates multiple TSV files (one per analysis type) in the output directory.
-
-### GFF3 to Feature Table
-
-Use `parse_GFF3_to_MOOP_TSV.pl` to create the initial feature table from GFF3:
-
-```bash
-perl parsers/parse_GFF3_to_MOOP_TSV.pl genomic.gff3 organisms.tsv Chamaeleo calyptratus CCA3 > features.tsv
-```
-
-## Loading Annotations into MOOP
-
-Once your annotation TSV file is properly formatted:
-
-```bash
-perl loaders/load_annotations_sqlite.pl organism.sqlite annotations.tsv
-```
-
-The loader will:
-1. Read the metadata header to determine annotation type and version
-2. Validate the format
-3. Parse the feature_uniquename column to match against existing features
-4. Import annotation data into the `annotation` table
-5. Create cross-references in the `feature_annotation` table
+`build_organism.sh` makes these files for you from DIAMOND/BLAST results (`DIAMOND_RESULTS`) and
+InterProScan (`INTERPROSCAN_RESULTS`), and loads any file you have written yourself in the format above
+(`EXTRA_ANNOTATIONS` in `organism.conf`). The loader reads the `##` headers for the source, version and
+type, matches column 1 to the gene set's feature IDs (mRNA or protein IDs from the GFF), and stops when
+IDs do not match, rather than loading annotations nothing points to.
 
 ## Annotation Type Configuration
 
@@ -186,25 +149,18 @@ Fields:
 
 ## Extending with Custom Annotations
 
-You can add custom annotation types by:
-
-1. Creating a properly formatted TSV file with your analysis output
-2. Using the correct metadata headers
-3. Loading it with `load_annotations_sqlite.pl`
-4. The annotation type will automatically appear in the MOOP database
-
-Custom annotation types will appear in the MOOP administration interface and can be managed alongside standard types.
+Write your analysis output in the format above with your own `## Annotation Type:`, list the file in
+`EXTRA_ANNOTATIONS`, and run `build_organism.sh`. A new type appears in the site's administration pages,
+where it can be given a display name, colour and order.
 
 ## Best Practices
 
 1. **Consistent naming:** Use clear, descriptive names for custom annotation types
 2. **Version tracking:** Always include the analysis tool version in your TSV header
-3. **Data validation:** Ensure feature_uniquename values match exactly with those in your genes.tsv file
+3. **Data validation:** Column 1 must match the mRNA or protein IDs of your GFF / protein FASTA exactly
 4. **Score formats:** Choose meaningful scores (e-values, confidence levels, categories) that help users interpret results
 5. **Documentation:** Include a README or notes about your custom annotation source
 
 ## Additional Resources
 
-- See [ANALYSIS_AND_PARSING.md](./ANALYSIS_AND_PARSING.md) for detailed workflow examples
-- Check individual parser script usage: `perl [script].pl --help`
-- Review [DATABASE_LOADING.md](./DATABASE_LOADING.md) for loading strategies
+- [README.md](../README.md): building an organism with `build_organism.sh`

@@ -1,0 +1,8 @@
+GO:0003755	peptidyl-prolyl cis-trans isomerase activity	"Catalysis of the reaction: peptidyl-proline (omega=180) = peptidyl-proline (omega=0)." [EC:5.2.1.8]	molecular_function
+GO:0005375	copper ion transmembrane transporter activity	"Enables the transfer of copper (Cu) ions from one side of a membrane to the other." [GOC:ai]	molecular_function
+GO:0005515	protein binding	"Binding to a protein." [GOC:curators]	molecular_function
+GO:0005737	cytoplasm	"The contents of a cell excluding the plasma membrane and nucleus, but including other subcellular structures." [ISBN:0198547684]	cellular_component
+GO:0016020	membrane	"A lipid bilayer along with all the proteins and protein complexes embedded in it and attached to it." [GOC:dos, GOC:mah, ISBN:0815316194]	cellular_component
+GO:0022857	transmembrane transporter activity	"Enables the transfer of a substance, usually a specific substance or a group of related substances, from one side of a membrane to the other." [GOC:jid, GOC:mtg_transport, ISBN:0815340729]	molecular_function
+GO:0035434	copper ion transmembrane transport	"The directed movement of copper cation across a membrane." [GOC:vw]	biological_process
+GO:0055085	transmembrane transport	"The process in which a solute is transported across a lipid bilayer, from one side of a membrane to the other." [GOC:dph, GOC:jid]	biological_process

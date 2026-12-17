@@ -1,0 +1,17 @@
+# Exact copies of moop-pipeline files (MOOPGDB/moop-pipeline, same path there). Do not edit them here:
+# change moop-pipeline first, then copy. CI (tests/check_core_files.sh) fails when a copy differs.
+path
+data_loaders/create_schema_sqlite.sql
+data_loaders/load_genes_sqlite.pl
+data_loaders/load_annotations_sqlite.pl
+data_loaders/build_fts_index.sql
+data_loaders/make_annotation_sources_cache.pl
+analysis_parsers/parse_GFF3_to_MOOP_TSV.pl
+analysis_parsers/GenomeName.pm
+analysis_parsers/parse_DIAMOND_to_MOOP_TSV.pl
+analysis_parsers/parse_InterProScan_to_MOOP_TSV.pl
+analysis_parsers/get_id_and_names.pl
+analysis_parsers/make_organisms_config.pl
+scripts/check_fts_sql.sh
+scripts/check_site_columns.pl
+lib/conf.sh

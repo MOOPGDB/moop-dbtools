@@ -1,3 +1,0 @@
-genus	species	common-name	genome-name	genome-accession	genome-source	source-url	download-url	details	ncbi-taxon-id	feature-types
-Chamaeleo	calyptratus	Veiled Chameleon	CCA3	CCA3	Custom	https://example.com/genomes/CCA3	https://example.com/download/CCA3.fa	Reference assembly annotated with Helixer, IsoSeq, and Apollo	179908	mRNA,gene
-Aeorestes	cinereus	Hoary bat	ACI1	GCA_011751095.1	DNAzoo	https://www.dnazoo.org/assemblies/Aeorestes_cinereus	https://www.dropbox.com/s/qsl2jt1auep874n/L.cinereus_Cryan_1219_p1.0_HiC.fasta.gz?dl=0	Gene models called using Helixer. Now called Lasiurus cinereus at NCBI.	257879	mRNA,gene

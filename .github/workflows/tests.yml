@@ -1,0 +1,39 @@
+name: tests
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 7 * * *'    # daily: catches a moop-pipeline or site change with no push here
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dbtools:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          for attempt in 1 2 3; do
+            if sudo apt-get update -qq && sudo apt-get install -y -qq libdbi-perl libdbd-sqlite3-perl liburi-perl sqlite3 ncbi-blast+ samtools; then exit 0; fi
+            sleep $((attempt * 15))
+          done
+          exit 1
+      - name: Shell syntax
+        run: for f in build_organism.sh analysis/*.sh tests/*.sh scripts/*.sh lib/*.sh; do bash -n "$f"; done
+      - name: Perl compiles
+        run: for f in analysis_parsers/*.pl data_loaders/*.pl scripts/*.pl; do perl -Ianalysis_parsers -c "$f"; done
+      # the core files must be moop-pipeline's exact copies
+      - name: Core files = moop-pipeline
+        run: bash tests/check_core_files.sh
+      - name: Build an organism end to end (test_data)
+        run: bash tests/build_organism_test.sh
+      # the site's contracts, against the live MOOPGDB/moop
+      - name: Search SQL is the MOOP site's copy
+        env:
+          FTS_SQL_URL: https://raw.githubusercontent.com/MOOPGDB/moop/main/scripts/sql/build_fts_index.sql
+        run: bash scripts/check_fts_sql.sh
+      - name: Schema has every column the MOOP site reads
+        env:
+          SITE_COLUMNS_URL: https://raw.githubusercontent.com/MOOPGDB/moop/main/scripts/sql/site_columns.tsv
+        run: perl scripts/check_site_columns.pl

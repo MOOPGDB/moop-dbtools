@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use moop-dbtools, please cite it using the metadata below."
+type: software
+title: "moop-dbtools: build a MOOP organism from GFF3, FASTA, BLAST and InterProScan files"
+abstract: >-
+  Builds a MOOP organism folder (organism.sqlite with its search index, the
+  side files, FASTA files and BLAST databases) from a GFF3, FASTA files and
+  optional DIAMOND/BLAST and InterProScan results, ready to copy into a MOOP
+  site. Part of MOOP (Many Organisms One Platform).
+authors:
+  - given-names: "Sofia M. C."
+    family-names: Robb
+    orcid: "https://orcid.org/0000-0002-3528-5267"
+    affiliation: "Stowers Institute for Medical Research"
+repository-code: "https://github.com/MOOPGDB/moop-dbtools"
+license: MIT
+keywords:
+  - genomics
+  - functional annotation
+  - genome annotation
+  - SQLite
+  - MOOP

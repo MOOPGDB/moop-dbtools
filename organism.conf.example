@@ -1,0 +1,53 @@
+# Settings for build_organism.sh: one organism, one assembly, one gene set per run.
+# Copy to organism.conf in the folder you run from (or pass -c FILE), and fill it in.
+# Run again with a second settings file to add another gene set or assembly to the same organism.
+
+# --- Organism ---------------------------------------------------------------------------------
+GENUS=Chamaeleo
+SPECIES=calyptratus
+COMMON_NAME="Veiled chameleon"
+TAXON_ID=179908                      # NCBI taxonomy ID
+
+# --- Assembly ---------------------------------------------------------------------------------
+ASSEMBLY=GCA_000000000.1             # folder name on the site: the accession, or your own short ID
+GENOME_NAME=                         # optional short name shown next to the accession (e.g. CCA3)
+GENOME_SOURCE=GenBank                # where the assembly is from (GenBank, RefSeq, Ensembl, in-house ...)
+GENOME_DETAILS="Gene models from Helixer."
+GENOME_FASTA=                        # optional: genome FASTA (.fa or .fa.gz); needed for genome BLAST
+
+# --- Gene set ---------------------------------------------------------------------------------
+GENE_SET=HELIXER_2025                # folder name on the site
+GENE_SET_SOURCE=Helixer              # shown on the site
+GFF=/path/to/genes.gff3              # GFF3 with gene and mRNA (or transcript) lines, and CDS lines
+PROTEIN_FASTA=/path/to/protein.aa.fa # IDs must match the mRNA IDs in the GFF (or <mRNA ID>:pep)
+CDS_FASTA=                           # optional
+TRANSCRIPT_FASTA=                    # optional
+
+# --- Annotations (all optional) ----------------------------------------------------------------
+# DIAMOND or BLAST results, tabular. Either with a header line naming the columns (qseqid sseqid
+# stitle evalue among them) or with exactly these 4 columns and no header:
+#   qseqid sseqid stitle evalue      e.g. diamond blastp ... --outfmt 6 qseqid sseqid stitle evalue
+# The first hit per protein is kept. One entry per search:
+#   "results file|source name|source version|source URL|accession URL (the hit ID is appended)"
+DIAMOND_RESULTS=(
+  # "/path/to/sprot.tsv|UniProtKB/Swiss-Prot|2025_01|https://www.uniprot.org|https://www.uniprot.org/uniprotkb/"
+)
+# Any other analysis, already written in MOOP's annotation format (docs/ANNOTATION_TYPES.md):
+EXTRA_ANNOTATIONS=(
+  # /path/to/my_tool.moop.tsv
+)
+INTERPROSCAN_RESULTS=                # InterProScan TSV (-f TSV, with --goterms for GO terms)
+INTERPROSCAN_VERSION=                # e.g. 5.73-104.0
+GO_TSV=                              # optional go.tsv (GO id, name ...); otherwise go.obo is downloaded
+
+# --- Where things go ---------------------------------------------------------------------------
+OUT_DIR=./organisms                  # the organism folder is made here: OUT_DIR/<Genus>_<species>/
+WORK_DIR=./work                      # parsed tables and logs (not needed by the site)
+
+# --- Checks against the MOOP site --------------------------------------------------------------
+# The database must match the site's search index and the columns the site reads. Set a check to 0
+# to skip it (for example, no network).
+FTS_SQL_URL=https://raw.githubusercontent.com/MOOPGDB/moop/main/scripts/sql/build_fts_index.sql
+SITE_COLUMNS_URL=https://raw.githubusercontent.com/MOOPGDB/moop/main/scripts/sql/site_columns.tsv
+FTS_CHECK=1
+SITE_COLUMNS_CHECK=1
