@@ -61,7 +61,7 @@ q() { sqlite3 "$DB" "$1"; }
 bash "$REPO/build_organism.sh" -c one.conf > build1.log 2>&1
 check "first build succeeds" "[ $? -eq 0 ]" || { tail -20 build1.log; }
 for f in organism.sqlite organism.json annotation_sources_cache.json CCA3/genome.json CCA3/genome.fa \
-         CCA3/HELIXER_TEST/geneset.json CCA3/HELIXER_TEST/protein.aa.fa; do
+         CCA3/HELIXER_TEST/geneset.json CCA3/HELIXER_TEST/protein.aa.fa CCA3/HELIXER_TEST/genes.gff; do
   check "writes $f" "[ -s '$ORG/$f' ]"
 done
 if command -v makeblastdb >/dev/null; then
@@ -79,6 +79,14 @@ check "search index has every annotation row" \
 check "search finds a gene by its domain" \
   "[ \"\$(q \"SELECT count(*) FROM feature_annotation_search WHERE feature_annotation_search MATCH 'transporter'\")\" -gt 0 ]"
 check "organism.json names the species" "grep -q '\"species\": \"calyptratus\"' '$ORG/organism.json'"
+
+check "genes.gff is the GFF the database was loaded from" "cmp -s '$REPO/test_data/genomic.gff3' '$ORG/CCA3/HELIXER_TEST/genes.gff'"
+
+# a genome that lacks the GFF's sequence (CHR01) is refused before any work
+perl -e 'print ">OTHER\n", "ACGT" x 25, "\n"' > wrong_genome.fa
+sed "s#^GENOME_FASTA=.*#GENOME_FASTA=$T/wrong_genome.fa#; s#^GENE_SET=.*#GENE_SET=WRONG_GENOME#" one.conf > wrong.conf
+bash "$REPO/build_organism.sh" -c wrong.conf > build6.log 2>&1
+check "a GFF naming sequences the genome lacks is refused" "[ $? -ne 0 ] && grep -q 'not in' build6.log"
 
 bash "$REPO/build_organism.sh" -c one.conf > build2.log 2>&1
 check "the same gene set again is refused" "[ $? -ne 0 ] && grep -q 'already in' build2.log"

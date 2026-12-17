@@ -70,7 +70,8 @@ Add another gene set or assembly to the same organism by running again with a se
 | `INTERPROSCAN_RESULTS` | InterProScan TSV | with `--goterms` for GO terms; domains, families and GO are loaded per member database |
 | `EXTRA_ANNOTATIONS` | any analysis | already in MOOP's annotation format: [docs/ANNOTATION_TYPES.md](docs/ANNOTATION_TYPES.md) |
 
-Annotation IDs (column 1) must match the mRNA or protein IDs. A gene set's IDs must not repeat another
+With `GENOME_FASTA`, every sequence name in the GFF must be in the genome, or the genome browser cannot
+place the genes. Annotation IDs (column 1) must match the mRNA or protein IDs. A gene set's IDs must not repeat another
 gene set's IDs in the same organism: annotations name features by ID alone. The build checks both and
 stops before changing the database.
 
@@ -96,7 +97,8 @@ organisms/<Genus>_<species>/
     <ASSEMBLY>/
         genome.json, genome.fa (+ BLAST database)
         <GENE_SET>/
-            geneset.json, protein.aa.fa, cds.nt.fa, transcript.nt.fa (+ BLAST databases)
+            geneset.json, genes.gff (the input GFF: the genome browser's gene track)
+            protein.aa.fa, cds.nt.fa, transcript.nt.fa (+ BLAST databases)
 work/...                            parsed tables (not needed by the site)
 ```
 

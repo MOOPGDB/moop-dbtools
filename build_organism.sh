@@ -11,7 +11,7 @@
 #   organism.json                  names and feature types for the site
 #   annotation_sources_cache.json  annotation source counts for the site
 #   <ASSEMBLY>/genome.json, genome.fa (+ BLAST database)                       when GENOME_FASTA is set
-#   <ASSEMBLY>/<GENE_SET>/geneset.json, protein.aa.fa, cds.nt.fa, transcript.nt.fa (+ BLAST databases)
+#   <ASSEMBLY>/<GENE_SET>/geneset.json, genes.gff, protein.aa.fa, cds.nt.fa, transcript.nt.fa (+ BLAST databases)
 # Parsed tables go to WORK_DIR/<Organism>/<ASSEMBLY>/<GENE_SET>/.
 #
 # Needs: perl with DBI + DBD::SQLite and URI::Escape, sqlite3 (with FTS5), curl.
@@ -66,6 +66,15 @@ for file in "${EXTRA_ANNOTATIONS[@]}"; do
 done
 for tool in perl sqlite3 curl; do command -v "$tool" >/dev/null || die "$tool is not on PATH"; done
 perl -MDBI -MDBD::SQLite -MURI::Escape -e 1 2>/dev/null || die "perl needs DBI, DBD::SQLite and URI::Escape"
+
+# the genome browser places genes by the GFF's sequence names: all must be in the genome
+if [ -n "$GENOME_FASTA" ]; then
+  missing_seqids=$(zcat -f "$GENOME_FASTA" | sed -n 's/^>\([^[:space:]]*\).*/\1/p' | sort -u |
+                   comm -13 - <(zcat -f "$GFF" | awk -F'\t' '!/^#/ && NF >= 9 {print $1}' | sort -u))
+  [ -z "$missing_seqids" ] || die "sequence names in $GFF that are not in $GENOME_FASTA (first 5):
+$(echo "$missing_seqids" | head -5)
+       The genome browser could not place these genes. Use the genome the GFF was made on."
+fi
 
 ORGANISM=${GENUS}_${SPECIES}
 ORG_DIR=$(mkdir -p "$OUT_DIR/$ORGANISM" && cd "$OUT_DIR/$ORGANISM" && pwd)
@@ -197,6 +206,10 @@ json "$ASSEMBLY_DIR/genome.json" "$ASSEMBLY" "$GENOME_SOURCE" genome
 json "$GENE_SET_DIR/geneset.json" "$GENE_SET" "$GENE_SET_SOURCE"
 [ -z "$GENOME_FASTA" ]     || add_fasta "$GENOME_FASTA"     "$ASSEMBLY_DIR/genome.fa"           nucl
 add_fasta "$PROTEIN_FASTA" "$GENE_SET_DIR/protein.aa.fa" prot
+# the site's genome browser builds its gene track and gene-name search from genes.gff: the same
+# GFF the database was loaded from, so the IDs match
+zcat -f "$GFF" > "$GENE_SET_DIR/genes.gff.tmp" && mv "$GENE_SET_DIR/genes.gff.tmp" "$GENE_SET_DIR/genes.gff"
+echo "  $GENE_SET_DIR/genes.gff"
 [ -z "$CDS_FASTA" ]        || add_fasta "$CDS_FASTA"        "$GENE_SET_DIR/cds.nt.fa"           nucl
 [ -z "$TRANSCRIPT_FASTA" ] || add_fasta "$TRANSCRIPT_FASTA" "$GENE_SET_DIR/transcript.nt.fa"    nucl
 [ $have_blast = 1 ]    || echo "WARNING: makeblastdb not found: no BLAST databases, so BLAST on the site will not find this gene set"
