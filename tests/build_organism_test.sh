@@ -97,4 +97,11 @@ check "a second gene set is added" "[ $? -eq 0 ] && [ \"\$(q 'SELECT count(*) FR
 check "search index covers both gene sets" \
   "[ \"\$(q 'SELECT count(*) FROM feature_search')\" = \"\$(q 'SELECT count(*) FROM feature')\" ]"
 
-[ $fails -eq 0 ] && echo "all ok" || { echo "$fails failed"; tail -15 build4.log; exit 1; }
+if [ $fails -eq 0 ]; then echo "all ok"; exit 0; fi
+echo "$fails failed"
+for log in build*.log; do
+  echo "--- $log (last 15 lines)"; tail -15 "$log"
+  # GitHub Actions: an annotation shows on the run page without signing in
+  [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=$log::$(tail -15 "$log" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+done
+exit 1

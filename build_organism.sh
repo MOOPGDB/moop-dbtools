@@ -166,7 +166,15 @@ have_blast=0; command -v makeblastdb >/dev/null && have_blast=1
 have_samtools=0; command -v samtools >/dev/null && have_samtools=1
 add_fasta() {  # add_fasta <source> <destination> <nucl|prot>
   local source=$1 dest=$2 type=$3
-  zcat -f "$source" > "$dest.tmp" && mv "$dest.tmp" "$dest"
+  # unpacked and rewrapped to 60 per line: samtools faidx needs every line of a record the same
+  # length, and many FASTA files are not (a record's last-but-one line cut short, CRLF ends)
+  zcat -f "$source" | perl -ne '
+    s/\r?\n\z//;
+    if (/^>/) { print_seq(); print "$_\n"; next }
+    $seq .= $_;
+    END { print_seq() }
+    sub print_seq { $seq =~ s/\s+//g; print "$1\n" while $seq =~ /(.{1,60})/g; $seq = "" }
+  ' > "$dest.tmp" && mv "$dest.tmp" "$dest"
   if [ $have_blast = 1 ]; then
     makeblastdb -in "$dest" -dbtype "$type" -parse_seqids -title "$(basename "$dest")" >/dev/null
   fi
